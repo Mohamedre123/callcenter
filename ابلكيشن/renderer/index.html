@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد المكالمات اللحظي — Call Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span><span data-i18n="appName">مساعد المكالمات اللحظي</span></div>
+  <nav class="mainnav" id="mainNav">
+    <button data-view="session" class="navbtn active" data-i18n="navSession">الجلسة</button>
+    <button data-view="profile" class="navbtn" data-i18n="navProfile">البروفايل</button>
+    <button data-view="history" class="navbtn" data-i18n="navHistory">السجل</button>
+    <button data-view="settings" class="navbtn" data-i18n="navSettings">الإعدادات</button>
+  </nav>
+  <div class="top-actions">
+    <span id="modeBadge" class="badge badge-demo">وضع الديمو</span>
+    <button id="langToggle" class="btn btn-ghost btn-sm">EN</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== SESSION ===== -->
+  <section id="view-session" class="view active">
+    <div class="session-bar card">
+      <div class="sb-item"><span class="sb-label" data-i18n="timer">المؤقت</span><span id="timer" class="sb-value mono">00:00</span></div>
+      <div class="sb-item"><span class="sb-label" data-i18n="langPair">زوج اللغات</span><span id="langPairLabel" class="sb-value">EN ← عربي</span></div>
+      <div class="sb-item"><span class="sb-label" data-i18n="status">الحالة</span><span id="sessionStatus" class="sb-value status-idle">جاهز</span></div>
+      <div class="sb-item meter-wrap"><span class="sb-label" data-i18n="volume">مستوى الصوت</span>
+        <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+      </div>
+      <div class="sb-actions">
+        <button id="btnDemo" class="btn btn-secondary" data-i18n="demoSession">جلسة تجريبية</button>
+        <button id="btnStart" class="btn btn-primary" data-i18n="startCall">ابدأ الالتقاط</button>
+        <button id="btnStop" class="btn btn-danger" disabled data-i18n="endCall">إنهاء الجلسة</button>
+      </div>
+    </div>
+
+    <div class="mobile-tabs" id="mobileTabs">
+      <button data-tab="customer" class="mtab active" data-i18n="tabCustomer">كلام العميل</button>
+      <button data-tab="reply" class="mtab" data-i18n="tabReply">الرد</button>
+    </div>
+
+    <div class="session-grid">
+      <div class="col col-customer" data-pane="customer">
+        <div class="card transcript-card">
+          <div class="card-head"><h2 data-i18n="customerSays">العميل بيقول</h2><span id="liveDot" class="live-dot hidden"></span></div>
+          <div id="transcript" class="transcript" dir="auto"></div>
+          <div id="partial" class="partial" dir="auto"></div>
+          <div class="translation-box">
+            <div class="tr-label" data-i18n="translation">الترجمة</div>
+            <div id="translation" class="translation"></div>
+          </div>
+        </div>
+
+        <div class="card stall-card">
+          <div class="card-head"><h2 data-i18n="stallPhrases">ردود كسب وقت فورية</h2></div>
+          <div id="stallList" class="stall-list"></div>
+        </div>
+      </div>
+
+      <div class="col col-reply" data-pane="reply">
+        <div class="card reply-card">
+          <div class="card-head"><h2 data-i18n="suggestedReply">الرد المقترح</h2>
+            <button id="btnCopy" class="btn btn-ghost btn-sm" data-i18n="copy">نسخ</button></div>
+          <div id="replyMain" class="reply-main" dir="auto">—</div>
+          <div id="replyMeaning" class="reply-meaning"></div>
+          <div id="replyPron" class="reply-pron"></div>
+          <div class="alt-label" data-i18n="alternatives">بدائل</div>
+          <div id="replyAlts" class="reply-alts"></div>
+        </div>
+
+        <div class="card speak-card">
+          <button id="btnSpeaking" class="btn-speaking" disabled>
+            <span class="mic-icon">🎙</span><span data-i18n="imSpeaking">أنا بتكلم</span>
+            <small data-i18n="holdToTalk">اضغط واتكلم — بيوقف معالجة كلام العميل</small>
+          </button>
+          <div class="speaker-toggle">
+            <span data-i18n="whoSpeaks">مين بيتكلم؟</span>
+            <div class="seg" id="speakerSeg">
+              <button data-speaker="customer" class="segbtn active" data-i18n="customer">العميل</button>
+              <button data-speaker="me" class="segbtn" data-i18n="me">أنا</button>
+            </div>
+          </div>
+          <p class="hint" data-i18n="captureHint">الالتقاط: اختار تاب المكالمة وفعّل «مشاركة صوت التاب»، والمايك لصوتك انت.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="summaryCard" class="card summary-card hidden">
+      <div class="card-head"><h2 data-i18n="callSummary">ملخص الجلسة</h2>
+        <button id="btnCopySummary" class="btn btn-ghost btn-sm" data-i18n="copy">نسخ</button></div>
+      <div id="summaryText" class="summary-text"></div>
+      <h3 data-i18n="tasks">المهام</h3>
+      <ul id="summaryTasks" class="tasks"></ul>
+      <h3 data-i18n="fullTranscript">النص الكامل</h3>
+      <div id="summaryTranscript" class="summary-transcript" dir="auto"></div>
+    </div>
+  </section>
+
+  <!-- ===== PROFILE ===== -->
+  <section id="view-profile" class="view">
+    <div class="card form-card">
+      <div class="card-head"><h2 data-i18n="profileTitle">بروفايل الشغل</h2>
+        <select id="profileSelect" class="input input-inline"></select></div>
+      <p class="hint" data-i18n="profileHint">الردود بتتبني على البريف ده. املاه مرة واحدة واحفظه كبروفايل.</p>
+      <div class="form-grid">
+        <label><span data-i18n="fName">الاسم</span><input id="pf_name" class="input" type="text"></label>
+        <label><span data-i18n="fJob">الوظيفة</span><input id="pf_job" class="input" type="text"></label>
+        <label><span data-i18n="fField">المجال</span><input id="pf_field" class="input" type="text"></label>
+        <label><span data-i18n="fTone">نبرة الكلام</span><input id="pf_tone" class="input" type="text" placeholder="ودودة واحترافية"></label>
+        <label class="wide"><span data-i18n="fProducts">المنتجات / الخدمات</span><textarea id="pf_products" class="input" rows="3"></textarea></label>
+        <label class="wide"><span data-i18n="fPrices">الأسعار</span><textarea id="pf_prices" class="input" rows="2"></textarea></label>
+        <label class="wide"><span data-i18n="fForbidden">ممنوعات (حاجات متتقالش أبدًا)</span><textarea id="pf_forbidden" class="input" rows="2"></textarea></label>
+        <label class="wide"><span data-i18n="fFaq">أسئلة متكررة وإجاباتها</span><textarea id="pf_faq" class="input" rows="4"></textarea></label>
+      </div>
+      <div class="form-actions">
+        <button id="btnSaveProfile" class="btn btn-primary" data-i18n="saveProfile">حفظ البروفايل</button>
+        <button id="btnNewProfile" class="btn btn-secondary" data-i18n="newProfile">بروفايل جديد</button>
+        <button id="btnDeleteProfile" class="btn btn-danger-ghost" data-i18n="deleteProfile">حذف</button>
+        <span id="profileSaved" class="saved-note hidden">✓ اتحفظ</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HISTORY ===== -->
+  <section id="view-history" class="view">
+    <div class="card form-card">
+      <div class="card-head"><h2 data-i18n="historyTitle">سجل المكالمات</h2></div>
+      <div id="historyList" class="history-list"></div>
+      <div id="historyDetail" class="history-detail hidden"></div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section id="view-settings" class="view">
+    <div class="card form-card">
+      <div class="card-head"><h2 data-i18n="settingsTitle">الإعدادات — مزود الذكاء الاصطناعي</h2></div>
+      <p class="hint" data-i18n="keyHint">المفتاح بيتحفظ لوكال على جهازك بس (localStorage) ومبيتبعتش لأي مكان غير مزود الخدمة نفسه. مش موجود في الكود ولا بيترفع على GitHub.</p>
+      <div class="form-grid">
+        <label><span data-i18n="provider">المزود</span>
+          <select id="st_provider" class="input">
+            <option value="deepgram">Deepgram — تفريغ لحظي (الأسرع)</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+            <option value="elevenlabs">ElevenLabs</option>
+          </select></label>
+        <label><span data-i18n="model">الموديل</span><select id="st_model" class="input"></select></label>
+        <label class="wide"><span data-i18n="apiKey">مفتاح الـ API</span>
+          <input id="st_key" class="input mono" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></label>
+        <label><span data-i18n="customerLang">لغة العميل</span>
+          <select id="st_customerLang" class="input">
+            <option value="en">English</option><option value="ar">العربية</option>
+            <option value="fr">Français</option><option value="de">Deutsch</option>
+            <option value="es">Español</option><option value="it">Italiano</option>
+          </select></label>
+        <label><span data-i18n="myLang">لغتي</span>
+          <select id="st_myLang" class="input">
+            <option value="ar">العربية</option><option value="en">English</option>
+          </select></label>
+        <label class="wide"><span data-i18n="replyKey">مفتاح توليد الردود (OpenAI أو Gemini) — اختياري لو مزود التفريغ مختلف</span>
+          <input id="st_replyKey" class="input mono" type="password" autocomplete="off" placeholder="اختياري"></label>
+        <label><span data-i18n="replyProvider">مزود الردود</span>
+          <select id="st_replyProvider" class="input">
+            <option value="openai">OpenAI</option><option value="gemini">Gemini</option>
+          </select></label>
+      </div>
+      <div class="form-actions">
+        <button id="btnSaveSettings" class="btn btn-primary" data-i18n="saveSettings">حفظ الإعدادات</button>
+        <button id="btnTest" class="btn btn-secondary" data-i18n="testConnection">اختبر الاتصال</button>
+        <button id="btnDemo2" class="btn btn-secondary" data-i18n="demoSession">جلسة تجريبية</button>
+        <span id="settingsSaved" class="saved-note hidden">✓ اتحفظ</span>
+      </div>
+      <div id="testResult" class="test-result hidden"></div>
+      <div class="provider-notes">
+        <h3>متغيرات بيئة Vercel (اختيارية)</h3>
+        <p class="hint">المنصة شغالة من غير أي متغيرات: حط مفتاحك هنا فوق وخلاص. لو عايز مفاتيح افتراضية على مستوى الاستضافة، ضيفها في Vercel من Project → Settings → Environment Variables بالأسماء دي بالظبط، وبعدين اعمل Redeploy:</p>
+        <ul>
+          <li><span class="mono">DEEPGRAM_API_KEY</span> — مفتاح التفريغ اللحظي</li>
+          <li><span class="mono">OPENAI_API_KEY</span> — مفتاح توليد الردود والترجمة</li>
+          <li><span class="mono">GEMINI_API_KEY</span> — بديل توليد الردود</li>
+          <li><span class="mono">ELEVENLABS_API_KEY</span> — تفريغ ElevenLabs</li>
+        </ul>
+        <p class="hint">ملحوظة أمان: أي متغير بيبدأ بـ NEXT_PUBLIC_ بيظهر في المتصفح. متستخدمش البادئة دي مع المفاتيح. المفاتيح اللي بتحطها في الصفحة دي بتفضل في متصفحك بس.</p>
+      </div>
+      <div class="provider-notes">
+        <h3 data-i18n="providerNotes">ملاحظات المزودين</h3>
+        <ul>
+          <li><b>Deepgram</b> — بث لحظي حقيقي بنتائج جزئية أثناء الكلام. الأنسب للجلسة الحية.</li>
+          <li><b>OpenAI / Gemini</b> — توليد الرد والترجمة والملخص. التفريغ منهم بيكون على دفعات.</li>
+          <li><b>ElevenLabs</b> — تفريغ Scribe على دفعات.</li>
+          <li>من غير أي مفتاح، المنصة بتشتغل في وضع الديمو ببيانات وهمية متحركة.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

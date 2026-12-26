@@ -4,3 +4,7 @@
 node_modules/
 .vercel/
 *.log
+
+# desktop app build output
+ابلكيشن/node_modules/
+ابلكيشن/dist/
