@@ -16,9 +16,9 @@
 المفتاح بيتحفظ على جهازك بس (localStorage جوه البرنامج) ومش بيتبعت
 لأي حد غير مزود الخدمة نفسه.
 
-> لو الملف وصل على أجزاء (`CallCopilot-win64.zip.part00` … `part02`)،
+> لو الملف وصل على أجزاء (`CallCopilot-win64.zip.part00` … `part21`)،
 > اجمعهم الأول من موجه الأوامر في نفس الفولدر:
-> `copy /b CallCopilot-win64.zip.part00+CallCopilot-win64.zip.part01+CallCopilot-win64.zip.part02 CallCopilot-win64.zip`
+> `copy /b CallCopilot-win64.zip.part* CallCopilot-win64.zip`
 > وبعدين فك الضغط.
 
 ## البناء من المصدر (خطوة واحدة)
